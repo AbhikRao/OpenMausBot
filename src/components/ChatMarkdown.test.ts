@@ -1614,6 +1614,13 @@ describe("bidi: message content carries its own direction", () => {
     expect(html).toContain('<table dir="rtl"');
   });
 
+  it("spaces the paragraphs inside a quote like the ones outside it", () => {
+    const html = renderToStaticMarkup(createElement(ChatMarkdown, { text: "Here's the draft:\n\n> Hi Sam,\n>\n> Thanks for getting back to me." }));
+    const gap = "[&amp;&gt;:where(:not(:first-child))]:mt-2";
+    expect(html.split(gap)).toHaveLength(3);
+    expect(html).toMatch(/<blockquote [^>]*:mt-2">\s*<p dir="ltr">Hi Sam,<\/p>\s*<p dir="ltr">Thanks for getting back to me\.<\/p>\s*<\/blockquote>/);
+  });
+
   it("keeps a table on one direction so columns and cells stay aligned", () => {
     const html = renderToStaticMarkup(createElement(ChatMarkdown, {
       text: `| ${ARABIC} | ms |\n| --- | --- |\n| buildIndex | 340 |`,
