@@ -1,7 +1,7 @@
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { SmilePlus } from "lucide-react";
 import { REACTIONS, type Reaction } from "../../shared/reactions";
-import { ACTION_ICON, messageActionClass } from "@/components/MessageActions";
+import { ACTION_ICON, messageActionClass, popoverFits } from "@/components/MessageActions";
 import { usePopoverDismiss } from "@/hooks/use-popover-dismiss";
 import { useCanWriteIn, useReactor } from "@/lib/cloud-guest";
 import { cn } from "@/lib/cn";
@@ -80,8 +80,8 @@ export function ReactAction({ threadId, message }: { threadId: string; message: 
   useLayoutEffect(() => {
     if (!open) return;
     const box = rowRef.current?.getBoundingClientRect();
-    const button = buttonRef.current?.getBoundingClientRect();
-    if (box && button) setEnd(button.left + box.width > window.innerWidth - 8 && button.right - box.width >= 8);
+    const fits = box && rootRef.current && popoverFits(rootRef.current, box.width);
+    if (fits) setEnd(!fits.start && fits.end);
     const choices = [...(rowRef.current?.querySelectorAll<HTMLButtonElement>("button") ?? [])];
     (choices.find((choice) => choice.getAttribute("aria-pressed") === "true") ?? choices[0])?.focus();
   }, [open]);

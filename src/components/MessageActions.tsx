@@ -71,6 +71,15 @@ function menuRoom(from: Element | null): { left: number; right: number } {
   return { left: 0, right: window.innerWidth };
 }
 
+/** Whether a popover of this width can be seen whole from its anchor's start edge, and from its end edge. */
+export function popoverFits(anchor: Element, width: number): { start: boolean; end: boolean } {
+  const box = anchor.getBoundingClientRect();
+  const room = menuRoom(anchor);
+  const fitsRight = box.left + width <= room.right - 8;
+  const fitsLeft = box.right - width >= room.left + 8;
+  return getComputedStyle(anchor).direction === "rtl" ? { start: fitsLeft, end: fitsRight } : { start: fitsRight, end: fitsLeft };
+}
+
 export function MessageActions({
   side,
   forceOpen = false,
@@ -229,15 +238,9 @@ export function MessageActions({
     }
     const more = moreRef.current?.getBoundingClientRect();
     if (menuBox && more) setMenuAbove(menuOpensAbove(more.bottom + 4, more.top - 4, menuBox.height, floor));
-    const rowBox = rootRef.current?.getBoundingClientRect();
-    if (menuBox && rowBox) {
-      const rtl = getComputedStyle(rootRef.current!).direction === "rtl";
-      const room = menuRoom(rootRef.current);
-      const fitsRight = rowBox.left + menuBox.width <= room.right - 8;
-      const fitsLeft = rowBox.right - menuBox.width >= room.left + 8;
-      const fitsStart = rtl ? fitsLeft : fitsRight;
-      const fitsEnd = rtl ? fitsRight : fitsLeft;
-      setMenuFlipped(mirrored ? !fitsEnd && fitsStart : !fitsStart && fitsEnd);
+    if (menuBox && rootRef.current) {
+      const fits = popoverFits(rootRef.current, menuBox.width);
+      setMenuFlipped(mirrored ? !fits.end && fits.start : !fits.start && fits.end);
     }
     menuRef.current?.querySelector<HTMLButtonElement>("[role=menuitem]:not(:disabled)")?.focus();
   }, [menuOpen, pointAt]);

@@ -73,6 +73,28 @@ describe("the react button on a bot's message", () => {
     expect(document.activeElement).toBe(choices()[0]);
   });
 
+  it.each([
+    ["ltr", 500, "end-0"],
+    ["ltr", 100, "start-0"],
+    ["rtl", 100, "end-0"],
+    ["rtl", 500, "start-0"],
+  ])("opens inside a chat column narrower than the window (%s, button at %i)", async (dir, left, side) => {
+    host.dir = dir;
+    host.style.direction = dir;
+    host.style.overflowX = "hidden";
+    const spy = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      if (this === host) return new DOMRect(0, 0, 600, 400);
+      return new DOMRect(left, 100, this.getAttribute("role") === "toolbar" ? 212 : 28, 30);
+    });
+    try {
+      await render(createElement(ReactAction, { threadId: "t1", message: ASKED }));
+      await click(button());
+      expect(toolbar()?.className.match(/\b(?:start|end)-0\b/g)).toEqual([side]);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it("closes on Escape and gives focus back to the button", async () => {
     await render(createElement(ReactAction, { threadId: "t1", message: ASKED }));
     await click(button());
