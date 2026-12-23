@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { compactBudget, compactionReading, contextWindowFor, shouldCompact, DEFAULT_CONTEXT_WINDOW } from "./context-budget.ts";
+import { compactBudget, compactionReading, contextWindowFor, shouldCompact, DEFAULT_CONTEXT_WINDOW, bookedContextWindow } from "./context-budget.ts";
 
 it("keeps compaction reachable below small model windows", () => {
   expect(compactBudget(8_000)).toBe(6_400);
@@ -45,4 +45,12 @@ it("times compaction from a driver's reading unless the driver reports it for th
   expect(window).toBe(DEFAULT_CONTEXT_WINDOW);
   expect(shouldCompact({ contextTokens: compactionReading({ contextReading: "meter" }, reading)?.tokens, estimatedBytes: 4_000,
     budget: compactBudget(window), window })).toBe(false);
+});
+
+it("a booked window takes the engine's report, then the catalog, then the id", () => {
+  const catalog = { default: "new-model", options: [{ id: "new-model", label: "New", contextWindow: 1_000_000 }] };
+  expect(bookedContextWindow("new-model", catalog, 400_000)).toBe(400_000);
+  expect(bookedContextWindow("new-model", catalog)).toBe(1_000_000);
+  expect(bookedContextWindow("claude-haiku-4-5", catalog)).toBe(200_000);
+  expect(bookedContextWindow("some-unknown-model")).toBeUndefined();
 });

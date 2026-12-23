@@ -5,6 +5,12 @@ describe("model context window fallback", () => {
   it("knows the common families and stays silent otherwise", () => {
     expect(modelContextWindow("claude-sonnet-5")).toBe(200_000);
     expect(modelContextWindow("claude-sonnet-5-5")).toBe(1_000_000);
+    expect(modelContextWindow("claude-sonnet-5-6")).toBe(1_000_000);
+    expect(modelContextWindow("openrouter/anthropic/claude-sonnet-5.6")).toBe(1_000_000);
+    expect(modelContextWindow("claude-sonnet-5-60")).toBe(200_000);
+    expect(modelContextWindow("claude-opus-5-6")).toBe(1_000_000);
+    expect(modelContextWindow("openrouter/anthropic/claude-opus-5.6")).toBe(1_000_000);
+    expect(modelContextWindow("claude-opus-5-60")).toBe(200_000);
     expect(modelContextWindow("claude-sonnet-5.5")).toBe(1_000_000);
     expect(modelContextWindow("openrouter/anthropic/claude-sonnet-5-5")).toBe(1_000_000);
     expect(modelContextWindow("anthropic.claude-sonnet-5-5")).toBe(1_000_000);

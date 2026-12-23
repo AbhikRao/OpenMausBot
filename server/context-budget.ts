@@ -13,6 +13,12 @@ export function contextWindowFor(model: string | undefined, catalog?: ModelCatal
   return positive(inferred) ? inferred : DEFAULT_CONTEXT_WINDOW;
 }
 
+/** The window a finished turn books: what the engine reported, else what the catalog declares, else what the id implies. */
+export function bookedContextWindow(model: string | undefined, catalog?: ModelCatalog, reported?: number): number | undefined {
+  const declared = catalog?.options.find((option) => option.id === model)?.contextWindow;
+  return reported ?? (positive(declared) ? declared : modelContextWindow(model));
+}
+
 /** A "meter" reading (an ACP agent's own usage_update) is shown only; it never times OpenMausBot's compaction. */
 export function compactionReading<T>(capabilities: { contextReading?: "meter" } | undefined, reading: T | undefined): T | undefined {
   return capabilities?.contextReading === "meter" ? undefined : reading;
