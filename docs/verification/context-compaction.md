@@ -38,6 +38,10 @@ OpenMausBot's own fold (below) is what compacts in every other case:
   a Claude Code too old to fork, a Codex whose app-server was closed, whose
   next message would not carry on its thread, or with `context.compactAt` set).
 
+A fold's written summary has 20 seconds before the excerpt pack stands in. A slow
+local model can be given longer with `context.summaryTimeoutMs` in config.json
+(1,000 to 1,800,000).
+
 ```sh
 pnpm exec vitest run server/host/conversation-compaction.test.ts server/context-compaction.e2e.test.ts
 ```

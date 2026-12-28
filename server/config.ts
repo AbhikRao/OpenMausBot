@@ -333,7 +333,7 @@ const appConfigSchema = z.object({
   mcp: mcpConfigSchema.optional(),
   context: z.object({
     compactAt: z.number().positive().max(10_000_000).optional(),
-    autoCompact: z.boolean().optional(),
+    autoCompact: z.boolean().optional(), summaryTimeoutMs: z.number().int().min(1_000).max(30 * 60_000).optional(), // a compaction summary's time limit, 20 s unset
   }).extend(roomContextSettings).extend(replaySettings).optional(),
   /** Memory upkeep timing, for bots with Memory upkeep switched on. */
   memory: z.object({
@@ -426,7 +426,7 @@ export interface AppConfig extends HelperConfig, Pick<z.output<typeof appConfigS
   live?: LiveConfig;
   profile?: { name?: string; email?: string; aboutMe?: string; avatarUrl?: string }; everyBotRules?: string;
   threads?: { maxConcurrentPerBot: number; eventLogMaxBytes?: number; eventLogRetentionDays?: number }; burst?: { maxParallel?: number };
-  context?: { rebuildBytes?: number; compactAt?: number; autoCompact?: boolean; roomCompactAt?: number; roomSessions?: boolean; replayToolHistory?: boolean };
+  context?: { rebuildBytes?: number; compactAt?: number; autoCompact?: boolean; summaryTimeoutMs?: number; roomCompactAt?: number; roomSessions?: boolean; replayToolHistory?: boolean };
   vpsIdle?: z.infer<typeof vpsIdleConfigSchema>; localVm?: { mode?: "shared" | "per-bot" | "pool"; maxInstances?: number; idleTimeoutMinutes?: number; preserveInstalledApps?: boolean; memoryGb?: number; cpus?: number };
   browserProfiles?: BrowserProfile[];
   browserEngine?: BrowserEngineConfig;

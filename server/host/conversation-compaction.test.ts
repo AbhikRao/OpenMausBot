@@ -80,7 +80,7 @@ describe("claudeCompactionDisabled", () => {
 describe("compactConversation", () => {
   const bot = { id: "bot" } as BotRecord;
   const thread = "thread";
-  function setup(options: { tokens: number; nativeCompaction?: boolean; engineCompactionOn?: boolean; engineCompact?: boolean | "stale"; compactAt?: number;
+  function setup(options: { tokens: number; nativeCompaction?: boolean; engineCompactionOn?: boolean; engineCompact?: boolean | "stale"; compactAt?: number; summaryTimeoutMs?: number;
     generateText?: ConversationCompactionDeps["generateText"]; claimIsCurrent?: () => boolean; resumes?: boolean; applied?: string; record?: { by?: string; tokensBefore?: number } }) {
     const messages: Message[] = ["one", "two", "three", "four"].flatMap((word, index) => [
       { id: `u${index}`, role: "user", kind: "text", text: `ask ${word}`, at: index * 2 } as Message,
@@ -97,7 +97,7 @@ describe("compactConversation", () => {
         patchTask: (_botId: string, _threadId: string, patch: Record<string, unknown>) => { patches.push(patch); return undefined as never; },
         appendMessage: (_threadId: string, message: Partial<Message>) => { const made = { id: `m${messages.length}`, ...message } as Message; messages.push(made); return made; },
       } as never,
-      context: () => (options.compactAt === undefined ? undefined : { compactAt: options.compactAt }),
+      context: () => ({ compactAt: options.compactAt, summaryTimeoutMs: options.summaryTimeoutMs }),
       directContext: (_bot, _thread, all) => all.filter((m) => m.kind === "text").map((m) => ({ id: m.id, role: m.role === "user" ? "user" as const : "assistant" as const, text: m.text ?? "" })),
       latestCompaction: () => (options.applied ? { id: options.applied, summary: "", ...options.record } : undefined) as never,
       nativeCompactTokens: () => 200_000,
@@ -256,6 +256,14 @@ describe("compactConversation", () => {
     expect(aborted.folds()).toHaveLength(0);
     expect(aborted.summarizing).toEqual([true, false]);
     expect(aborted.deps.controllers.size).toBe(0);
+  });
+
+  it("gives the summary model the time set in context.summaryTimeoutMs", async () => {
+    let signal: AbortSignal | undefined;
+    const slow = setup({ tokens: 190_000, summaryTimeoutMs: 5, generateText: () => (_prompt, options) => { signal = options?.signal; return new Promise<string>(() => {}); } });
+    await slow.run(true);
+    expect(signal?.aborted).toBe(true);
+    expect(slow.folds()).toHaveLength(1);
   });
 
   it("never shows the summarizing line for a session left to its engine, or for an idle summary", async () => {
